@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { ApiService, errorMessage } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
@@ -91,6 +91,7 @@ export class LoginPage implements OnInit {
   private auth = inject(AuthService);
   private api = inject(ApiService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   protected form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -101,6 +102,9 @@ export class LoginPage implements OnInit {
   protected noUsers = signal(false);
 
   ngOnInit() {
+    // Shared access links look like /login?email=someone@example.com
+    const email = this.route.snapshot.queryParamMap.get('email');
+    if (email) this.form.controls.email.setValue(email);
     this.api
       .setupStatus()
       .then((s) => this.noUsers.set(!s.hasUsers))

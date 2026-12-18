@@ -120,7 +120,9 @@ import { DayPipe, InrPipe, MethodPipe, formatInr, monthLabel } from '../shared/p
         <div class="card min-w-0 p-5 lg:col-span-3">
           <div class="flex items-center justify-between">
             <h2 class="section-title">Requirement progress</h2>
-            <a routerLink="/requirements" class="text-sm font-semibold text-pine-700 hover:underline">Manage</a>
+            @if (auth.isAdmin()) {
+              <a routerLink="/requirements" class="text-sm font-semibold text-pine-700 hover:underline">Manage</a>
+            }
           </div>
           @if (d.requirements.length) {
             <ul class="mt-4 space-y-4">
@@ -135,8 +137,10 @@ import { DayPipe, InrPipe, MethodPipe, formatInr, monthLabel } from '../shared/p
               }
             </ul>
           } @else {
-            <app-empty-state icon="gift" title="No requirements yet" message="Create your first Christmas contribution requirement.">
-              <a routerLink="/requirements" class="btn-primary">Create requirement</a>
+            <app-empty-state icon="gift" title="No requirements yet">
+              @if (auth.isAdmin()) {
+                <a routerLink="/requirements" class="btn-primary">Create requirement</a>
+              }
             </app-empty-state>
           }
         </div>
@@ -144,7 +148,9 @@ import { DayPipe, InrPipe, MethodPipe, formatInr, monthLabel } from '../shared/p
         <div class="card min-w-0 p-5 lg:col-span-2">
           <div class="flex items-center justify-between">
             <h2 class="section-title">Recent contributions</h2>
-            <a routerLink="/contributors" class="text-sm font-semibold text-pine-700 hover:underline">All</a>
+            @if (auth.isAdmin()) {
+              <a routerLink="/contributors" class="text-sm font-semibold text-pine-700 hover:underline">All</a>
+            }
           </div>
           @if (d.recentContributions.length) {
             <ul class="mt-3 divide-y divide-slate-100">

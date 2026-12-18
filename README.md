@@ -56,7 +56,7 @@ Example from the seed data: *Christmas Decoration*, target ₹200. Person A give
 ## Roles
 
 - **admin**: can create, edit and delete everything, run syncs, and manage users and settings.
-- **viewer**: read-only access to every page.
+- **viewer**: can only see the dashboard. Every other page and API route is admin-only. Share a viewer's login from **Settings → Users** with the share icon.
 
 Every API route except login requires a session. Write routes also require `admin`. Manage users under **Settings**.
 

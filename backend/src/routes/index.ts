@@ -27,26 +27,28 @@ api.get('/auth/setup-status', auth.setupStatus);
 api.post('/auth/login', loginLimiter, auth.login);
 api.post('/auth/logout', auth.logout);
 
-// ---- Signed-in users (admin + viewer can read) ----
+// ---- Signed-in users (viewers can only see the dashboard) ----
 api.use(requireAuth);
 
 api.get('/auth/me', auth.me);
 api.post('/auth/change-password', auth.changePassword);
 
 api.get('/dashboard/summary', misc.dashboardSummary);
-api.get('/reports/financial', misc.financialReport);
-api.get('/settings', misc.readSettings);
-api.get('/sheets/status', misc.sheetsStatus);
+api.get('/settings', misc.readSettings); // church name + year shown in the header
 
-api.get('/requirements', requirements.list);
-api.get('/requirements/:id', requirements.getOne);
-api.get('/contributions', contributions.list);
-api.get('/contributors', contributors.list);
-api.get('/contributors/:id', contributors.getOne);
-api.get('/expenses', expenses.list);
+// ---- Admin-only reads ----
+api.get('/reports/financial', requireAdmin, misc.financialReport);
+api.get('/sheets/status', requireAdmin, misc.sheetsStatus);
 
-// Receipts are only served to signed-in users.
-api.use('/uploads', express.static(env.uploadDir, { fallthrough: false, maxAge: '1d' }));
+api.get('/requirements', requireAdmin, requirements.list);
+api.get('/requirements/:id', requireAdmin, requirements.getOne);
+api.get('/contributions', requireAdmin, contributions.list);
+api.get('/contributors', requireAdmin, contributors.list);
+api.get('/contributors/:id', requireAdmin, contributors.getOne);
+api.get('/expenses', requireAdmin, expenses.list);
+
+// Receipts are only served to admins.
+api.use('/uploads', requireAdmin, express.static(env.uploadDir, { fallthrough: false, maxAge: '1d' }));
 
 // ---- Administrative operations ----
 api.post('/requirements', requireAdmin, requirements.create);

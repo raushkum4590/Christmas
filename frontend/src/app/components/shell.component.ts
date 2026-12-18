@@ -18,13 +18,13 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
-  { path: '/requirements', label: 'Contribution Requirements', icon: 'gift' },
-  { path: '/contributors', label: 'Contributors', icon: 'users' },
+  { path: '/requirements', label: 'Contribution Requirements', icon: 'gift', adminOnly: true },
+  { path: '/contributors', label: 'Contributors', icon: 'users', adminOnly: true },
   { path: '/add-contribution', label: 'Add Contribution', icon: 'hand-coins', adminOnly: true },
-  { path: '/expenses', label: 'Expense Management', icon: 'receipt-text' },
-  { path: '/reports', label: 'Financial Reports', icon: 'chart-pie' },
-  { path: '/google-sheets', label: 'Google Sheets', icon: 'sheet' },
-  { path: '/settings', label: 'Settings', icon: 'settings' },
+  { path: '/expenses', label: 'Expense Management', icon: 'receipt-text', adminOnly: true },
+  { path: '/reports', label: 'Financial Reports', icon: 'chart-pie', adminOnly: true },
+  { path: '/google-sheets', label: 'Google Sheets', icon: 'sheet', adminOnly: true },
+  { path: '/settings', label: 'Settings', icon: 'settings', adminOnly: true },
 ];
 
 @Component({
@@ -85,16 +85,16 @@ const NAV: NavItem[] = [
             <span class="font-semibold text-slate-800">{{ pageTitle() }}</span>
           </p>
           <div class="ml-auto flex items-center gap-2">
-            <a
-              routerLink="/google-sheets"
-              class="flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition hover:bg-slate-50"
-              [class]="syncPill().classes"
-              [title]="syncPill().title"
-            >
-              <svg [lucideIcon]="syncPill().icon" class="size-3.5" [class.animate-spin]="sync()?.syncing"></svg>
-              <span class="hidden sm:inline">{{ syncPill().label }}</span>
-            </a>
             @if (auth.isAdmin()) {
+              <a
+                routerLink="/google-sheets"
+                class="flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition hover:bg-slate-50"
+                [class]="syncPill().classes"
+                [title]="syncPill().title"
+              >
+                <svg [lucideIcon]="syncPill().icon" class="size-3.5" [class.animate-spin]="sync()?.syncing"></svg>
+                <span class="hidden sm:inline">{{ syncPill().label }}</span>
+              </a>
               <a routerLink="/add-contribution" class="btn-primary hidden py-2 sm:inline-flex">
                 <svg lucideIcon="plus" class="size-4"></svg> Add Contribution
               </a>
@@ -110,7 +110,8 @@ const NAV: NavItem[] = [
         <router-outlet />
       </main>
 
-      <!-- Mobile bottom navigation -->
+      <!-- Mobile bottom navigation (viewers only have the dashboard, so they get none) -->
+      @if (auth.isAdmin()) {
       <nav
         class="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         aria-label="Main"
@@ -141,6 +142,7 @@ const NAV: NavItem[] = [
           </button>
         </div>
       </nav>
+      }
 
       <!-- Mobile "More" sheet -->
       @if (moreOpen()) {
@@ -213,7 +215,7 @@ export class ShellComponent implements OnInit {
   constructor() {
     // After any change the server auto-syncs (debounced ~3s): refresh the badge shortly after.
     effect(() => {
-      if (this.ui.dataVersion() > 0) this.refreshSyncSoon(4500);
+      if (this.ui.dataVersion() > 0 && this.auth.isAdmin()) this.refreshSyncSoon(4500);
     });
     const sub = this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       this.moreOpen.set(false);
@@ -227,7 +229,7 @@ export class ShellComponent implements OnInit {
 
   ngOnInit() {
     void this.store.load();
-    void this.loadSync();
+    if (this.auth.isAdmin()) void this.loadSync();
     this.updateTitle();
   }
 

@@ -18,6 +18,14 @@ const guestGuard: CanActivateFn = async () => {
   return !auth.isLoggedIn() || router.parseUrl('/dashboard');
 };
 
+/** Viewers can only see the dashboard; every other page is for admins. */
+const adminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.ensureLoaded();
+  return auth.isAdmin() || router.parseUrl('/dashboard');
+};
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -32,13 +40,13 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', title: 'Dashboard · Christmas Fund', loadComponent: () => import('./pages/dashboard.page').then((m) => m.DashboardPage) },
-      { path: 'requirements', title: 'Contribution Requirements · Christmas Fund', loadComponent: () => import('./pages/requirements.page').then((m) => m.RequirementsPage) },
-      { path: 'contributors', title: 'Contributors · Christmas Fund', loadComponent: () => import('./pages/contributors.page').then((m) => m.ContributorsPage) },
-      { path: 'add-contribution', title: 'Add Contribution · Christmas Fund', loadComponent: () => import('./pages/add-contribution.page').then((m) => m.AddContributionPage) },
-      { path: 'expenses', title: 'Expenses · Christmas Fund', loadComponent: () => import('./pages/expenses.page').then((m) => m.ExpensesPage) },
-      { path: 'reports', title: 'Financial Reports · Christmas Fund', loadComponent: () => import('./pages/reports.page').then((m) => m.ReportsPage) },
-      { path: 'google-sheets', title: 'Google Sheets · Christmas Fund', loadComponent: () => import('./pages/sheets.page').then((m) => m.SheetsPage) },
-      { path: 'settings', title: 'Settings · Christmas Fund', loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage) },
+      { path: 'requirements', canActivate: [adminGuard], title: 'Contribution Requirements · Christmas Fund', loadComponent: () => import('./pages/requirements.page').then((m) => m.RequirementsPage) },
+      { path: 'contributors', canActivate: [adminGuard], title: 'Contributors · Christmas Fund', loadComponent: () => import('./pages/contributors.page').then((m) => m.ContributorsPage) },
+      { path: 'add-contribution', canActivate: [adminGuard], title: 'Add Contribution · Christmas Fund', loadComponent: () => import('./pages/add-contribution.page').then((m) => m.AddContributionPage) },
+      { path: 'expenses', canActivate: [adminGuard], title: 'Expenses · Christmas Fund', loadComponent: () => import('./pages/expenses.page').then((m) => m.ExpensesPage) },
+      { path: 'reports', canActivate: [adminGuard], title: 'Financial Reports · Christmas Fund', loadComponent: () => import('./pages/reports.page').then((m) => m.ReportsPage) },
+      { path: 'google-sheets', canActivate: [adminGuard], title: 'Google Sheets · Christmas Fund', loadComponent: () => import('./pages/sheets.page').then((m) => m.SheetsPage) },
+      { path: 'settings', canActivate: [adminGuard], title: 'Settings · Christmas Fund', loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage) },
     ],
   },
   { path: '**', redirectTo: '' },
