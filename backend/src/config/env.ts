@@ -56,7 +56,8 @@ export const env = {
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   cookieName: 'cc_session',
-  uploadDir: resolve(backendRoot, process.env.UPLOAD_DIR ?? 'uploads'),
+  // Vercel functions can only write to /tmp, and files there do not survive between invocations.
+  uploadDir: resolve(backendRoot, process.env.UPLOAD_DIR ?? (process.env.VERCEL ? '/tmp/uploads' : 'uploads')),
   frontendDist: resolve(backendRoot, '../frontend/dist/frontend/browser'),
   google: {
     credentials: loadGoogleCredentials(),
