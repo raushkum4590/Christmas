@@ -5,7 +5,7 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "src/index.ts"
+      "entrypoint": "src/server.ts"
     },
     "frontend": {
       "root": "frontend",
