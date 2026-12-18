@@ -5,7 +5,8 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "src/server.ts"
+      "buildCommand": "npm run build:vercel",
+      "entrypoint": "dist/server.mjs"
     },
     "frontend": {
       "root": "frontend",
