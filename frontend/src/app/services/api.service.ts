@@ -111,8 +111,19 @@ export class ApiService {
 export function errorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) return 'Cannot reach the server. Check that the API is running.';
-    const body = err.error as { error?: string } | null;
-    if (body && typeof body === 'object' && body.error) return body.error;
+    const body = err.error as { error?: unknown } | null;
+    if (body && typeof body === 'object') {
+      // Our API sends { error: "message" }.
+      if (typeof body.error === 'string' && body.error) return body.error;
+      // The hosting platform (e.g. Vercel when the function crashes) sends { error: { code, message } }.
+      const platform = body.error as { code?: unknown; message?: unknown } | undefined;
+      if (platform && typeof platform === 'object') {
+        const msg = typeof platform.message === 'string' ? platform.message.split('\n')[0] : '';
+        const code = platform.code != null ? ` (${String(platform.code)})` : '';
+        return `${msg || 'The server failed to respond.'}${code} Please try again shortly.`;
+      }
+    }
+    if (err.status >= 500) return `The server failed to respond (HTTP ${err.status}). Please try again shortly.`;
   }
   return fallback;
 }

@@ -32,16 +32,16 @@ function loadGoogleCredentials(): { clientEmail: string; privateKey: string } | 
   const keyFile = process.env.GOOGLE_SERVICE_ACCOUNT_KEY_FILE;
   if (keyFile) {
     const path = resolve(backendRoot, keyFile);
-    if (!existsSync(path)) {
-      console.warn(`[env] GOOGLE_SERVICE_ACCOUNT_KEY_FILE not found at ${path}`);
-      return null;
+    if (existsSync(path)) {
+      const json = JSON.parse(readFileSync(path, 'utf8')) as { client_email?: string; private_key?: string };
+      if (json.client_email && json.private_key) return { clientEmail: json.client_email, privateKey: json.private_key };
+    } else {
+      // e.g. on Vercel the gitignored key file is not deployed: fall back to the inline variables below.
+      console.warn(`[env] GOOGLE_SERVICE_ACCOUNT_KEY_FILE not found at ${path}, trying inline credentials`);
     }
-    const json = JSON.parse(readFileSync(path, 'utf8')) as { client_email?: string; private_key?: string };
-    if (!json.client_email || !json.private_key) return null;
-    return { clientEmail: json.client_email, privateKey: json.private_key };
   }
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const rawKey = process.env.GOOGLE_PRIVATE_KEY;
+  const rawKey = process.env.GOOGLE_PRIVATE_KEY ?? process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
   if (!clientEmail || !rawKey) return null;
   // Keys pasted into .env usually carry literal "\n" sequences and sometimes surrounding quotes.
   const privateKey = rawKey.replace(/^"|"$/g, '').replace(/\\n/g, '\n');
