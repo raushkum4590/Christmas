@@ -14,17 +14,30 @@ for (const file of [resolve(backendRoot, '.env'), resolve(backendRoot, '../.env'
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const isProd = nodeEnv === 'production';
 
+/**
+ * Missing required settings. Locally the server refuses to start (see index.ts). On Vercel a crash at import
+ * time only shows a generic "server error", so the app stays up and answers every request with these instead.
+ */
+export const configErrors: string[] = [];
+
 function required(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing required environment variable ${name}. See .env.example.`);
-  return value;
+  if (!value) {
+    configErrors.push(name);
+    console.error(`[env] Missing required environment variable ${name}. See .env.example.`);
+  }
+  return value ?? '';
 }
 
 let jwtSecret = process.env.JWT_SECRET ?? '';
 if (!jwtSecret) {
-  if (isProd) throw new Error('JWT_SECRET must be set in production.');
-  jwtSecret = 'dev-only-insecure-secret-change-me';
-  console.warn('[env] JWT_SECRET not set - using an insecure development secret.');
+  if (isProd) {
+    configErrors.push('JWT_SECRET');
+    console.error('[env] JWT_SECRET must be set in production.');
+  } else {
+    jwtSecret = 'dev-only-insecure-secret-change-me';
+    console.warn('[env] JWT_SECRET not set - using an insecure development secret.');
+  }
 }
 
 /** Reads Google service-account credentials from either a key file or inline env vars. */

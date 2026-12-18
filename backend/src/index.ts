@@ -1,5 +1,10 @@
-import { env } from './config/env.js';
+import { configErrors, env } from './config/env.js';
 import { createApp } from './app.js';
+
+// Locally, fail fast like before. On Vercel the app keeps running and reports the problem on every request.
+if (configErrors.length && !process.env.VERCEL) {
+  throw new Error(`Missing required environment variables: ${configErrors.join(', ')}. See .env.example.`);
+}
 import { pool } from './db/index.js';
 import { isSheetsConfigured } from './services/sheets.service.js';
 
