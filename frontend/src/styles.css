@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  /* Christmas green */
+  --color-pine-50: #f0f8f2;
+  --color-pine-100: #dcefe1;
+  --color-pine-200: #bbdfc6;
+  --color-pine-300: #8cc6a0;
+  --color-pine-400: #57a674;
+  --color-pine-500: #2f8a53;
+  --color-pine-600: #1f6f40;
+  --color-pine-700: #195935;
+  --color-pine-800: #16472c;
+  --color-pine-900: #0f3320;
+
+  /* Christmas red */
+  --color-berry-50: #fdf3f3;
+  --color-berry-100: #fbe3e3;
+  --color-berry-200: #f6c6c6;
+  --color-berry-300: #ee9a9a;
+  --color-berry-400: #e26262;
+  --color-berry-500: #cf3a3a;
+  --color-berry-600: #b02a2a;
+  --color-berry-700: #8f2222;
+
+  /* Star gold */
+  --color-gold-100: #fdf4d8;
+  --color-gold-400: #f2c14e;
+  --color-gold-500: #d9a521;
+  --color-gold-600: #a97c0f;
+
+  --shadow-soft: 0 1px 2px rgb(15 51 32 / 0.04), 0 4px 16px rgb(15 51 32 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 51 32 / 0.06), 0 12px 32px rgb(15 51 32 / 0.1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: #fbfcfb;
+  }
+  body {
+    @apply bg-[#fbfcfb] font-sans text-slate-800 antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    @apply text-slate-900;
+  }
+  /* Numeric columns line up */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  button, [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-500 disabled:opacity-60;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft;
+  }
+  .btn-primary {
+    @apply btn bg-pine-700 text-white hover:bg-pine-800 active:bg-pine-900;
+  }
+  .btn-accent {
+    @apply btn bg-berry-600 text-white hover:bg-berry-700;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply btn bg-berry-600 text-white hover:bg-berry-700;
+  }
+  .btn-ghost {
+    @apply btn px-3 text-slate-600 hover:bg-slate-100;
+  }
+  .icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800
+      focus-visible:outline-2 focus-visible:outline-pine-500;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .input {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400
+      transition focus:border-pine-500 focus:ring-4 focus:ring-pine-100 focus:outline-none disabled:bg-slate-50;
+  }
+  .input.ng-invalid.ng-touched {
+    @apply border-berry-400 focus:ring-berry-100;
+  }
+  .field-error {
+    @apply mt-1 text-xs font-medium text-berry-600;
+  }
+  .page-title {
+    @apply font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+  }
+  .section-title {
+    @apply text-base font-semibold text-slate-900;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+}
+
+/* Lucide icons render as inline SVG */
+svg[lucideIcon] {
+  flex-shrink: 0;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

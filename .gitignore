@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out-tsc/
+.angular/
+.env
+.env.*
+!.env.example
+backend/uploads/
+*.log
+# Google service-account key files
+*service-account*.json
+credentials*.json
+.neon
